@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('wallets', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->string('name');
+            $table->bigInteger('balance')->default(0);
+            $table->string('icon')->default('fa-wallet');
+
             $table->timestamps();
         });
     }
