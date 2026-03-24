@@ -143,31 +143,77 @@
                                     </li>
                                     <li class="list-group-item d-flex justify-content-between px-3">
                                         <span class="text-muted">Tipe</span>
-                                        <span class="fw-bold">{{ $transaction->type }}</span>
+                                        <span class="fw-bold text-uppercase">{{ $transaction->type }}</span>
                                     </li>
                                     <li class="list-group-item d-flex justify-content-between px-3">
                                         <span class="text-muted">Kategori</span>
-                                        <span class="fw-bold">{{ $transaction->category->name }}</span>
+                                        <span class="fw-bold">{{ $transaction->category->name ?? '-' }}</span>
                                     </li>
-                                    <li class="list-group-item d-flex justify-content-between px-3">
-                                        <span class="text-muted">Sumber Dana</span>
-                                        <span class="fw-bold">{{ $transaction->wallet->name }}</span>
-                                    </li>
+
+                                    @if($transaction->type == 'transfer')
+                                        <li class="list-group-item d-flex justify-content-between px-3">
+                                            <span class="text-muted">Dari Dompet</span>
+                                            <span class="fw-bold text-danger">{{ $transaction->wallet->name }}</span>
+                                        </li>
+                                        <li class="list-group-item d-flex justify-content-between px-3">
+                                            <span class="text-muted">Ke Dompet</span>
+                                            <span class="fw-bold text-success">{{ $transaction->toWallet->name }}</span>
+                                        </li>
+                                    @else
+                                        <li class="list-group-item d-flex justify-content-between px-3">
+                                            <span class="text-muted">Sumber Dana</span>
+                                            <span class="fw-bold">{{ $transaction->wallet->name }}</span>
+                                        </li>
+                                    @endif
+
                                     <li class="list-group-item d-flex justify-content-between px-3">
                                         <span class="text-muted">Keterangan</span>
-                                        <span class="fw-bold">{{ $transaction->note }}</span>
+                                        <span class="fw-bold">{{ $transaction->note ?? '-' }}</span>
                                     </li>
                                     <li class="list-group-item d-flex justify-content-between px-3 border-bottom-0">
                                         <span class="text-muted">Jumlah</span>
-                                        <span class="fw-bold ${tx.type === 'income' ? 'text-light' : ''} fs-5">
+                                        {{-- Perbaikan sintaks Blade untuk class text --}}
+                                        <span class="fw-bold {{ $transaction->type == 'income' || $transaction->type == 'transfer' ? 'text-light' : 'text-muted' }} fs-5">
                                             Rp {{ number_format($transaction->amount, 0, ',', '.') }}
                                         </span>
                                     </li>
                                 </ul>
                             </div>
-                            <div class="modal-footer border-secondary">
-                                <button type="button" class="btn terminal-btn w-100" data-bs-dismiss="modal">[ CLOSE
-                                    ]</button>
+                            
+                            <div class="modal-footer border-secondary d-flex flex-column">
+                                
+                                <div class="w-100 d-flex gap-2 mb-2">
+                                    @if($transaction->type != 'transfer')
+                                        <a href="{{ url('/transactions/' . $transaction->id . '/edit') }}"
+                                            class="btn btn-sm terminal-btn w-50"
+                                            style="background-color: transparent !important; border: 1px solid #ffffff !important; color: #ffffff !important; border-radius: 0;">
+                                            [ EDIT ]
+                                        </a>
+                                    @else
+                                        
+                                        <button type="button" class="btn btn-sm terminal-btn w-50 text-secondary" disabled
+                                            style="background-color: transparent !important; border: 1px solid #444444 !important; color: #666666 !important; cursor: not-allowed; border-radius: 0;"
+                                            title="> sys.info: Transaksi transfer tidak dapat diedit. Silakan hapus dan buat ulang.">
+                                            [ NO_EDIT ]
+                                        </button>
+                                    @endif
+
+                                    <form action="{{ url('/transactions/' . $transaction->id) }}" method="POST" class="w-50 m-0">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-sm terminal-btn w-100"
+                                            style="background-color: transparent !important; border: 1px solid #ffffff !important; color: #ffffff !important; border-radius: 0;"
+                                            onclick="return confirm('> sys.warning: Yakin hapus transaksi ini? Saldo akan dikembalikan.')">
+                                            [ DELETE ]
+                                        </button>
+                                    </form>
+                                </div>
+
+                                {{-- Baris Bawah: Tombol Close --}}
+                                <button type="button" class="btn btn-sm terminal-btn w-100 fw-bold" data-bs-dismiss="modal"
+                                    style="background-color: #ffffff !important; color: #000000 !important; border: 1px solid #ffffff !important; border-radius: 0;">
+                                    [ CLOSE ]
+                                </button>
                             </div>
                         </div>
                     </div>
