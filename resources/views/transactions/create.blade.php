@@ -30,7 +30,7 @@
                             <select name="wallet_id" required class="form-select terminal-input" id="txWallet">
                                 <option value="" selected disabled>/pilih_sumber_dana</option>`
                                 @foreach ($wallets as $wallet)
-                                    <option value="{{ $wallet->id }}">{{ $wallet->name }}</option>`
+                                    <option value="{{ $wallet->id }}">{{ $wallet->name }} - Rp {{ number_format($wallet->balance, 0, ',', '.') }}</option>
                                 @endforeach
                             </select>
                         </div>
